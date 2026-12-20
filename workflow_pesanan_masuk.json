@@ -1,0 +1,295 @@
+{
+  "name": "Project 3 - Pesanan Masuk",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "9677565d-1003-412b-806f-fb2bf4277836",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ad1b58f5-cdd9-4530-83d4-739ee5d7cccc",
+      "name": "Webhook",
+      "webhookId": "9677565d-1003-412b-806f-fb2bf4277836"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4b34895c-4b3a-4115-b23d-3f488fde83dd",
+              "leftValue": "={{ $json.body.nama }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "6bcadd05-1bc7-417b-ae09-1005c8925491",
+              "leftValue": "={{ $json.body.produk }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "4499ef9c-306c-46bd-97e7-94848fbafa4f",
+              "leftValue": "={{ $json.body.total }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        0
+      ],
+      "id": "c98774c4-3c43-421c-8cca-5c47b3371443",
+      "name": "Validasi Pesanan"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "3muv1lMKDsO8QYXk",
+          "mode": "list",
+          "cachedResultName": "pesanan_masuk",
+          "cachedResultUrl": "/projects/spDO7BrSnpuJjjG4/datatables/3muv1lMKDsO8QYXk"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "total": "={{ $json.body.total }}",
+            "nama": "={{ $json.body.nama }}",
+            "produk": "={{ $json.body.produk }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "nama",
+              "displayName": "nama",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "produk",
+              "displayName": "produk",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "total",
+              "displayName": "total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        -80
+      ],
+      "id": "d5029c07-7884-44d2-b08c-e507ffe10ea9",
+      "name": "Simpan Pesanan"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://jsonplaceholder.typicode.com/posts",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "nama",
+              "value": "={{ $('Webhook').item.json.body.nama }}"
+            },
+            {
+              "name": "produk",
+              "value": "={{ $('Webhook').item.json.body.produk }}"
+            },
+            {
+              "name": "total",
+              "value": "={{ $('Webhook').item.json.body.total }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        -80
+      ],
+      "id": "e6eca526-8f09-4807-91a1-fc0b5fe54557",
+      "name": "Kirim ke API Eksternal",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"ok\",\n  \"message\": \"Pesanan atas nama {{ $('Webhook').item.json.body.nama }} berhasil diterima!\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        896,
+        -144
+      ],
+      "id": "562d9a70-5ec9-4c31-a471-921474115358",
+      "name": "Respond 200 Sukses"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"error\": \"upstream_error\",\n  \"message\": \"Pesanan sudah tersimpan, tetapi gagal meneruskan ke sistem eksternal.\"\n}",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        896,
+        16
+      ],
+      "id": "d6e2a984-775b-43bc-b658-05b6cefcedbc",
+      "name": "502 Upstream Error"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"error\": \"validation_error\",\n  \"message\": \"Data pesanan tidak lengkap. Pastikan nama, produk, dan total (> 0) terisi.\"\n}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        448,
+        96
+      ],
+      "id": "32bb0848-7811-4ef4-8a9f-31d7beea87ae",
+      "name": "Respond 400 Invalid"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validasi Pesanan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validasi Pesanan": {
+      "main": [
+        [
+          {
+            "node": "Simpan Pesanan",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 400 Invalid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simpan Pesanan": {
+      "main": [
+        [
+          {
+            "node": "Kirim ke API Eksternal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kirim ke API Eksternal": {
+      "main": [
+        [
+          {
+            "node": "Respond 200 Sukses",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "502 Upstream Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f4b7c733-241a-4478-8938-cd2a02c9b67d",
+  "meta": {
+    "instanceId": "a3ca47ccdfc73cdb490993f5b995ff0a36d2a1d9bdcbdc4bbae6b47162172f8b"
+  },
+  "nodeGroups": [],
+  "id": "y5Vj75jjZprNnp7g",
+  "tags": []
+}
